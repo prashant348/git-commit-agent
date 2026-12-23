@@ -9,6 +9,9 @@ description = "A local AI-powered Git commit message generator using Ollama."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
+dependencies = [
+    "requests>=2.32.0"
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

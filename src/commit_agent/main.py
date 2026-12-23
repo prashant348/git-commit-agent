@@ -1,70 +1,43 @@
-from commit_agent.git.analyzer import GitAnalyzer
-from commit_agent.explorer.codebase import CodebaseExplorer
+from commit_agent.llm.ollama_client import OllamaClient
 
 
 def main():
-    print("\n" + "=" * 50)
-    print("              GIT COMMIT AGENT")
-    print("=" * 50)
+    print("\n===================================")
+    print("       OLLAMA CLIENT TEST")
+    print("===================================")
+
+    client = OllamaClient()
+
+    if not client.is_available():
+        print("Ollama server is not available.")
+        return
+
+    print("\nOllama server: Connected")
+
+    print("\nAvailable Models:")
+
+    for model in client.list_models():
+        print(f"  - {model}")
+
+    print("\nGenerating response...")
 
     try:
-        analyzer = GitAnalyzer()
-
-        explorer = CodebaseExplorer(
-            analyzer.get_repo_root()
+        response = client.chat(
+            prompt=(
+                "Explain the purpose of a Git staged diff "
+                "in software development. Give a concise answer."
+            ),
+            system_prompt=(
+                "You are an experienced software engineer. "
+                "Provide technically accurate and clear answers."
+            ),
         )
 
-        print(f"\nRepository: {analyzer.get_repo_root()}")
+        print("\nQwen Response:")
+        print(response)
 
-        # M1: Git Analysis
-        status = analyzer.get_git_status()
-
-        print("\n[1] GIT ANALYSIS")
-
-        for category, files in status.items():
-            print(f"{category.capitalize()}: {len(files)}")
-
-        print("\nStaged Diff Statistics:")
-        print(analyzer.get_diff_stats() or "No staged changes.")
-
-        print("\nRecent Commits:")
-
-        for commit in analyzer.get_recent_commits():
-            print(f"  - {commit}")
-
-        # M2: Codebase Exploration
-        print("\n[2] CODEBASE EXPLORATION")
-
-        files = explorer.list_files()
-
-        print(f"Discovered source files: {len(files)}")
-
-        print("\nStaged File Context:")
-
-        for filename in status["staged"]:
-            path = explorer.repo_path / filename
-
-            if path.suffix.lower() not in explorer.SUPPORTED_EXTENSIONS:
-                continue
-
-            try:
-                context = explorer.get_file_context(filename)
-
-                print(f"\nFile: {context['path']}")
-                print(f"Imports: {len(context['imports'])}")
-
-                for imp in context["imports"]:
-                    print(f"  {imp}")
-
-            except (ValueError, OSError) as error:
-                print(f"Could not inspect {filename}: {error}")
-
-        print("\n" + "=" * 50)
-        print("Analysis completed.")
-        print("=" * 50)
-
-    except (RuntimeError, ValueError) as error:
-        print(f"\nError: {error}")
+    except Exception as error:
+        print(f"\nOllama request failed: {error}")
 
 
 if __name__ == "__main__":
